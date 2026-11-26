@@ -32,6 +32,8 @@ with your own data (see [Your own data](#your-own-data)).
 - Docker: Docker Desktop on a Mac or Windows, Docker Engine on Linux. On Apple
   silicon Macs, turn on *Settings › General › Use Rosetta for x86_64/amd64
   emulation on Apple Silicon*. Everything runs as `linux/amd64`, on every machine.
+  Give Docker at least 8 GB of memory. If `docker` is not found in a terminal,
+  add `~/.docker/bin` to your `PATH`.
 - git and a GitHub account.
 - On the cluster: Apptainer (see [On the HPC](#on-the-hpc)).
 
@@ -65,8 +67,18 @@ R, RStudio and Python do not need to be installed on your computer: they are in 
 
    If a package fails because of a missing system library, add the Ubuntu
    package to `docker/apt-packages.txt` and run `scripts/bootstrap.sh` again.
+   The template ships with a working `renv.lock` and `uv.lock` for the packages
+   listed; rerun `scripts/bootstrap.sh` only after changing a list or `CRAN_DATE`.
 
-5. **Build the image and record its digest.** Either:
+5. **Build the image and record its digest.** Optionally, first build and
+   check it locally (see [Testing without pushing](#testing-without-pushing)):
+
+   ```sh
+   scripts/build_image.sh --local
+   IMAGE_OVERRIDE=local/<PROJECT>:<IMAGE_TAG> tests/inspect_image.sh
+   ```
+
+   Then either:
 
    - on GitHub (recommended, fast): push, then *Actions › Build image › Run
      workflow*. Copy the `IMAGE_DIGEST=…` line from the run summary into
@@ -101,7 +113,10 @@ R, RStudio and Python do not need to be installed on your computer: they are in 
 
    ```sh
    ./run.sh reference         # writes tests/reference.rds
-   git add tests && git commit -m "Reference for the reproducibility check" && git push
+   git add tests && git commit -m "Reference for the reproducibility check"
+   ./run.sh test              # prints "Bit-identical to the reference: TRUE"
+   ./run.sh unit              # unit tests of the functions in R/
+   git push
    ```
 
    From now on, *Actions › Reproducibility check* reruns the test on every push.
@@ -118,9 +133,26 @@ IMAGE_OVERRIDE=local/<PROJECT>:<IMAGE_TAG> ./run.sh test
 ```
 
 `--local` does not touch `project.env`. `IMAGE_OVERRIDE` (an environment
-variable, never put into `project.env`) replaces the image for `run.sh` and
-`scripts/save_image.sh`. Results made this way name the local image in
-`PROVENANCE.txt`, not a digest: use them for testing only.
+variable, never put into `project.env`) replaces the image for `run.sh`,
+`tests/inspect_image.sh` and `scripts/save_image.sh`. Results made this way
+name the local image in `PROVENANCE.txt`, not a digest: use them for testing only.
+
+`tests/inspect_image.sh` checks an image against `project.env` and the
+lockfiles (versions, every locked package, OpenBLAS, locale, time zone,
+threads, Python, running as a non-root user) and exits non-zero on any failure.
+
+Times measured on an Apple-silicon Mac (15 cores, 8 GB for Docker), under
+amd64 emulation, for the example packages (most come as binaries from Posit
+Package Manager; Bioconductor packages are compiled):
+
+| Step | Time |
+|---|---|
+| Pull the base image (once) | ~1.5 min |
+| `scripts/bootstrap.sh` | 2-3 min |
+| `scripts/build_image.sh --local`, from the pulled base image | ~3 min (base stage ~35 s, `renv::restore` ~2 min) |
+| the same, with the base stage cached by `scripts/bootstrap.sh` | ~2 min |
+| `./run.sh process`, `./run.sh`, `./run.sh test`, `./run.sh unit` | 5 s each |
+| `scripts/save_image.sh` (1.5 GB archive) | ~25 s |
 
 ## Daily use
 
@@ -129,8 +161,9 @@ variable, never put into `project.env`) replaces the image for `run.sh` and
 | `./run.sh` | Analysis pipeline on the frozen data (`pipelines/analysis.R`). Runs only what changed. |
 | `./run.sh process` | Stage with random steps (`pipelines/process.R`); rewrites `data/frozen/`. Run on purpose only. |
 | `./run.sh test` | Compares a fresh run of the fixture with `tests/reference.rds`. |
+| `./run.sh unit` | Unit tests of the functions in `R/` (`tests/testthat/`). Also run by the automatic check. |
 | `./run.sh rstudio` | RStudio at http://localhost:8787 inside the image (prints the password). |
-| `./run.sh bash` / `./run.sh R` | A shell or R session inside the image. |
+| `./run.sh bash` / `./run.sh R` | A shell or R session inside the image (also non-interactive: `./run.sh R --no-echo < script.R`). |
 | `scripts/env.sh` | Shows the current environment settings. |
 
 `./run.sh`, `./run.sh process` and `./run.sh reference` refuse to run with
@@ -208,7 +241,10 @@ apptainer exec --cleanenv --bind "$PWD":/project --pwd /project \
   prints whether the fixture matches the reference bit for bit.
 - **Level 2, numerically equivalent:** another machine, same image. The
   automatic check accepts differences up to `test_tolerance` (PCA up to sign)
-  and clusterings with ARI ≥ `test_min_ari`.
+  and clusterings with ARI ≥ `test_min_ari`. Thread counts other than 1 are
+  allowed only on purpose (`docker run -e OPENBLAS_NUM_THREADS=4 …`); the
+  value used is recorded in `PROVENANCE.txt`. For the example fixture, 4 and
+  8 threads gave bit-identical results; larger data may differ in the last digits.
 - **Level 3, scientifically robust:** `results/robustness.txt` reports how
   clusters and DE genes hold up across seeds. In the example, only part of the
   DE genes found with one seed are found with all ten: report such numbers
@@ -237,7 +273,8 @@ data/raw/                downloaded inputs (not in git), SHA256SUMS
 data/resources/          versioned snapshots of external resources
 data/frozen/             frozen outputs of random steps (not in git), MD5SUMS
 results/                 regenerated outputs (not in git)
-tests/                   reproducibility check and its reference
+tests/                   reproducibility check and its reference, unit tests
+                         (testthat/), image inspection (inspect_image.sh)
 scripts/                 bootstrap, image build/pin/save, downloads, helpers
 docs/                    reproducibility statement, environment change log
 .github/workflows/       image build and automatic check
