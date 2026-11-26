@@ -21,7 +21,10 @@ for entry in ${FILES[@]+"${FILES[@]}"}; do
   mkdir -p "data/raw/$(dirname "$name")"
   if [ ! -f "data/raw/$name" ]; then
     echo "Downloading $name"
-    curl -fL --retry 3 -o "data/raw/$name" "$url"
+    # Download to .part and rename on success, so an interrupted download is
+    # retried next time instead of being checksummed as if it were complete.
+    curl -fL --retry 3 -o "data/raw/$name.part" "$url"
+    mv "data/raw/$name.part" "data/raw/$name"
   fi
 done
 
@@ -29,7 +32,7 @@ cd data/raw
 if [ -f SHA256SUMS ]; then
   shasum -a 256 -c SHA256SUMS
 else
-  files="$(find . -type f ! -name SHA256SUMS ! -name .gitkeep | sort)"
+  files="$(find . -type f ! -name SHA256SUMS ! -name .gitkeep ! -name "*.part" | sort)"
   if [ -z "$files" ]; then echo "No files in data/raw yet: add entries to FILES."; exit 0; fi
   # shellcheck disable=SC2086
   shasum -a 256 $files > SHA256SUMS
