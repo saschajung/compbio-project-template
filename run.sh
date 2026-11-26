@@ -4,6 +4,7 @@
 #   ./run.sh               analysis pipeline (reads data/frozen)
 #   ./run.sh process       processing stage with random steps (writes data/frozen)
 #   ./run.sh test          reproducibility check against tests/reference.rds
+#   ./run.sh unit          unit tests of the functions in R/ (tests/testthat)
 #   ./run.sh reference     (re)create tests/reference.rds on the reference platform
 #   ./run.sh rstudio       RStudio in the browser, inside the image
 #   ./run.sh <command>     any command in the image, e.g. ./run.sh bash, ./run.sh R
@@ -43,6 +44,9 @@ case "${1:-analysis}" in
     ;;
   test)
     docker_run Rscript tests/check_reference.R
+    ;;
+  unit)
+    docker_run Rscript -e "testthat::test_dir('tests/testthat', stop_on_failure = TRUE)"
     ;;
   reference)
     require_clean_git
