@@ -163,7 +163,7 @@ Package Manager; Bioconductor packages are compiled):
 | `./run.sh test` | Compares a fresh run of the fixture with `tests/reference.rds`. |
 | `./run.sh unit` | Unit tests of the functions in `R/` (`tests/testthat/`). Also run by the automatic check. |
 | `./run.sh rstudio` | RStudio at http://localhost:8787 inside the image (prints the password). |
-| `./run.sh bash` / `./run.sh R` | A shell or R session inside the image (also non-interactive: `./run.sh R --no-echo < script.R`). |
+| `./run.sh bash` / `./run.sh R` | A shell or R session inside the image. Scripts: `./run.sh Rscript file.R` (stdin is not passed without a terminal). |
 | `scripts/env.sh` | Shows the current environment settings. |
 
 `./run.sh`, `./run.sh process` and `./run.sh reference` refuse to run with

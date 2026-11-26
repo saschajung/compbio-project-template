@@ -13,18 +13,16 @@ cd "$(dirname "$0")"
 source scripts/lib.sh
 require_image
 
-# A terminal only when there is one (not in CI, cron or pipes). Without one,
-# commands still get stdin, e.g. ./run.sh R --no-echo < script.R
+# Interactive only when there is a terminal (not in CI, cron or pipes).
 TTY=""
-STDIN="-i"
-if [ -t 0 ] && [ -t 1 ]; then TTY="-it"; STDIN=""; fi
+if [ -t 0 ] && [ -t 1 ]; then TTY="-it"; fi
 
 docker_run() {
   local user=""
   # On Linux hosts, write files as you rather than as root.
   if [ "$(uname -s)" = "Linux" ]; then user="--user $(id -u):$(id -g) -e HOME=/tmp"; fi
   # shellcheck disable=SC2086
-  docker run --rm $TTY $STDIN $user --platform "$PLATFORM" \
+  docker run --rm $TTY $user --platform "$PLATFORM" \
     -v "$PWD":/project -w /project \
     -e IMAGE_DIGEST="$IMAGE" -e GIT_COMMIT="$(git_commit)" \
     "$IMAGE" "$@"
