@@ -1,0 +1,26 @@
+# Ubuntu (noble) system libraries installed into the image, one per line.
+# Covers the usual single-cell stack (Seurat, igraph, ragg/systemfonts, hdf5,
+# Bioconductor). If a package fails to install or load with a message about a
+# missing .so or header, add the library here and rebuild.
+cmake
+libbz2-dev
+libcairo2-dev
+libcurl4-openssl-dev
+libfontconfig1-dev
+libfreetype-dev
+libfribidi-dev
+libglpk-dev
+libgsl-dev
+libharfbuzz-dev
+libhdf5-dev
+libicu-dev
+libjpeg-dev
+liblzma-dev
+libpng-dev
+libssl-dev
+libtiff-dev
+libuv1-dev
+libwebp-dev
+libxml2-dev
+libzstd-dev
+zlib1g-dev

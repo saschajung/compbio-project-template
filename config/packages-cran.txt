@@ -1,0 +1,9 @@
+# CRAN packages (one per line). Versions come from the CRAN date in project.env;
+# dependencies are added automatically. After editing: scripts/bootstrap.sh
+Seurat
+SeuratObject
+targets
+yaml
+ggplot2
+ggrepel
+mclust

@@ -1,0 +1,41 @@
+# Analysis parameters. Every number that can change a result lives here,
+# including every seed. The values fit the tiny example (80 cells); adapt them
+# to your data.
+
+seed: 1234              # targets derives one fixed seed per target from this
+
+# QC
+qc_nmads: 3
+
+# Normalisation, PCA, clustering, UMAP
+n_hvg: 200              # 2000 for real data
+npcs: 20
+ndims: 10
+k_param: 20
+resolution: 1.0
+umap_neighbors: 20
+seed_pca: 42
+seed_cluster: 1
+seed_umap: 42
+
+# Annotation by marker scores (config/markers.csv)
+module_ctrl: 5          # control genes per bin; 100 (Seurat default) for real data
+module_seed: 1
+
+# Pseudobulk DE
+de_group: cell_type
+de_compare: ["T/NK cell", "B cell"]   # logFC > 0: higher in the second
+de_pseudo_reps: 3
+de_seed: 1234
+de_min_logfc: 0.5
+de_max_fdr: 0.05
+
+# Figures
+repel_seed: 1
+
+# Robustness (seed sweep)
+sweep_seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+# Reproducibility check (tests/check_reference.R)
+test_tolerance: 1.0e-6
+test_min_ari: 0.95

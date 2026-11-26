@@ -1,0 +1,13 @@
+# Python packages for this project (inside the image at /opt/py/.venv).
+# To add a package: list it under dependencies (e.g. "scanpy==1.11.*"), run
+#   ./run.sh uv lock
+# then commit pyproject.toml and uv.lock and rebuild the image (README, step 5).
+[project]
+name = "compbio-project-template"
+version = "0.1.0"
+description = "Python environment of the project"
+requires-python = "==3.13.*"
+dependencies = []
+
+[tool.uv]
+package = false

@@ -1,0 +1,3 @@
+# GitHub packages (one per line), always pinned to a commit, never a branch.
+# Example:
+# chris-mcginnis-ucsf/DoubletFinder@<full or short commit SHA>

@@ -1,0 +1,56 @@
+# Builds the project image on GitHub's x86_64 machines (much faster than
+# emulation on a Mac) and pushes it to ghcr.io/OWNER/PROJECT.
+# Start it by hand: Actions > Build image > Run workflow.
+# Then copy the digest from the run summary into project.env (IMAGE_DIGEST).
+name: Build image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: env
+        run: bash scripts/env.sh github >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.env.outputs.image_repo }}:${{ steps.env.outputs.image_tag }}
+          build-args: |
+            BASE_IMAGE=${{ steps.env.outputs.base_image }}
+            CRAN_URL=${{ steps.env.outputs.cran_url }}
+            R_BIOC_VERSION=${{ steps.env.outputs.bioc_version }}
+            UV_VERSION=${{ steps.env.outputs.uv_version }}
+
+      - name: Summary
+        run: |
+          {
+            echo "### Image built"
+            echo ""
+            echo "\`${{ steps.env.outputs.image_repo }}:${{ steps.env.outputs.image_tag }}\`"
+            echo ""
+            echo "Put this line into project.env and commit it:"
+            echo ""
+            echo "\`\`\`"
+            echo "IMAGE_DIGEST=${{ steps.build.outputs.digest }}"
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"

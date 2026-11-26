@@ -1,0 +1,8 @@
+# The image only needs these files. Everything else (data, results, code)
+# is mounted at run time, so changing code never requires a rebuild.
+*
+!docker/
+!renv.lock
+!pyproject.toml
+!uv.lock
+!.python-version

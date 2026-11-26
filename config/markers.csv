@@ -1,0 +1,28 @@
+# Marker genes per cell type, used by label_by_score() (R/annotate.R).
+# The rule that turns clusters into labels lives here, as data.
+# In the 80-cell example T and NK cells form one cluster, hence one set.
+cell_type,gene
+T/NK cell,CD3E
+T/NK cell,CD3D
+T/NK cell,IL7R
+T/NK cell,LDHB
+T/NK cell,LTB
+B cell,MS4A1
+B cell,CD79A
+B cell,CD79B
+CD14+ monocyte,LYZ
+CD14+ monocyte,CD14
+CD14+ monocyte,S100A9
+CD14+ monocyte,S100A8
+CD14+ monocyte,FCN1
+FCGR3A+ monocyte,FCGR3A
+FCGR3A+ monocyte,MS4A7
+T/NK cell,GNLY
+T/NK cell,NKG7
+T/NK cell,GZMB
+T/NK cell,PRF1
+Platelet,PPBP
+Platelet,PF4
+Platelet,SDPR
+Dendritic cell,FCER1A
+Dendritic cell,CD1C

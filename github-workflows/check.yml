@@ -1,0 +1,40 @@
+# Reproducibility check on every push: runs tests/check_reference.R inside the
+# project image (from project.env) on GitHub's x86_64 Linux machines.
+# Skipped until project.env has an IMAGE_DIGEST and tests/reference.rds exists.
+name: Reproducibility check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  settings:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.env.outputs.image }}
+      ready: ${{ steps.env.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: env
+        run: bash scripts/env.sh github >> "$GITHUB_OUTPUT"
+      - if: steps.env.outputs.ready != 'true'
+        run: echo "::notice::Check skipped - build the image and run ./run.sh reference first (README)."
+
+  check:
+    needs: settings
+    if: needs.settings.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.settings.outputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare with tests/reference.rds
+        run: Rscript tests/check_reference.R

@@ -1,0 +1,2 @@
+# Bioconductor packages (one per line), from the release in project.env.
+edgeR
