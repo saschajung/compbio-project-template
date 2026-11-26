@@ -3,6 +3,7 @@
 #   tests/inspect_image.sh                         the image in project.env
 #   IMAGE_OVERRIDE=local/<p>:<tag> tests/inspect_image.sh   a local test build
 # Exits non-zero if any check fails.
+# shellcheck disable=SC2016  # R code is single-quoted on purpose
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/lib.sh
