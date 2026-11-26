@@ -9,7 +9,10 @@ set +a
 
 CRAN_URL="https://p3m.dev/cran/__linux__/${UBUNTU_CODENAME}/${CRAN_DATE}"
 IMAGE_REPO="ghcr.io/${OWNER}/${PROJECT}"
-IMAGE="${IMAGE_REPO}@${IMAGE_DIGEST}"
+# IMAGE_OVERRIDE (environment, never project.env): use another image, e.g. a
+# local test build from scripts/build_image.sh --local. Not for real results.
+IMAGE_OVERRIDE="${IMAGE_OVERRIDE:-}"
+IMAGE="${IMAGE_OVERRIDE:-${IMAGE_REPO}@${IMAGE_DIGEST}}"
 PLATFORM="linux/amd64"
 
 # Results must belong to a commit: refuse to run with uncommitted changes.
@@ -25,6 +28,10 @@ require_clean_git() {
 }
 
 require_image() {
+  if [ -n "${IMAGE_OVERRIDE}" ]; then
+    echo "Using IMAGE_OVERRIDE=${IMAGE_OVERRIDE} (test mode, not the image in project.env)." >&2
+    return 0
+  fi
   if [ -z "${IMAGE_DIGEST}" ]; then
     echo "IMAGE_DIGEST is empty in project.env: build the image first (README, step 5)." >&2
     exit 1

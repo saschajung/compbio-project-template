@@ -12,13 +12,16 @@ cd "$(dirname "$0")"
 source scripts/lib.sh
 require_image
 
+# Interactive only when there is a terminal (not in CI, cron or pipes).
+TTY=""
+if [ -t 0 ] && [ -t 1 ]; then TTY="-it"; fi
+
 docker_run() {
-  local tty="" user=""
-  if [ -t 0 ] && [ -t 1 ]; then tty="-it"; fi
+  local user=""
   # On Linux hosts, write files as you rather than as root.
   if [ "$(uname -s)" = "Linux" ]; then user="--user $(id -u):$(id -g) -e HOME=/tmp"; fi
   # shellcheck disable=SC2086
-  docker run --rm $tty $user --platform "$PLATFORM" \
+  docker run --rm $TTY $user --platform "$PLATFORM" \
     -v "$PWD":/project -w /project \
     -e IMAGE_DIGEST="$IMAGE" -e GIT_COMMIT="$(git_commit)" \
     "$IMAGE" "$@"
@@ -53,7 +56,7 @@ case "${1:-analysis}" in
     echo "RStudio: http://localhost:8787   user: rstudio   password: $pw   (Ctrl-C stops it)"
     echo "The project is in ~/project inside RStudio."
     # shellcheck disable=SC2086
-    docker run --rm -it --platform "$PLATFORM" -p 127.0.0.1:8787:8787 \
+    docker run --rm $TTY --platform "$PLATFORM" -p 127.0.0.1:8787:8787 \
       -e PASSWORD="$pw" $ids -e IMAGE_DIGEST="$IMAGE" \
       -v "$PWD":/home/rstudio/project "$IMAGE"
     ;;

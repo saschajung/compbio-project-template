@@ -106,6 +106,22 @@ R, RStudio and Python do not need to be installed on your computer: they are in 
 
    From now on, *Actions › Reproducibility check* reruns the test on every push.
 
+## Testing without pushing
+
+To try the environment before anything goes to a registry (for example after
+changing packages), build the image into your local Docker only and point
+`run.sh` at it:
+
+```sh
+scripts/build_image.sh --local                       # tags local/<PROJECT>:<IMAGE_TAG>, no push
+IMAGE_OVERRIDE=local/<PROJECT>:<IMAGE_TAG> ./run.sh test
+```
+
+`--local` does not touch `project.env`. `IMAGE_OVERRIDE` (an environment
+variable, never put into `project.env`) replaces the image for `run.sh` and
+`scripts/save_image.sh`. Results made this way name the local image in
+`PROVENANCE.txt`, not a digest: use them for testing only.
+
 ## Daily use
 
 | Command | What it does |
