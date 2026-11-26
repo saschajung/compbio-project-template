@@ -22,7 +22,7 @@ docker run --rm --platform "$PLATFORM" -v "$PWD":/project -w /project \
 echo ">> Writing uv.lock from pyproject.toml ..."
 docker run --rm --platform "$PLATFORM" -v "$PWD":/project -w /project \
   -e UV_PYTHON_INSTALL_DIR=/tmp/uv-python \
-  "ghcr.io/astral-sh/uv:${UV_VERSION}-bookworm-slim" uv lock
+  "ghcr.io/astral-sh/uv:${UV_VERSION}-trixie-slim" uv lock
 
 echo
 echo "Done. Review and commit renv.lock and uv.lock, then build the image:"

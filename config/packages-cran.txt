@@ -7,3 +7,4 @@ yaml
 ggplot2
 ggrepel
 mclust
+testthat

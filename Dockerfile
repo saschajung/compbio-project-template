@@ -7,7 +7,7 @@
 #                  + exact Python packages (uv.lock) + fixed locale and threads.
 
 ARG BASE_IMAGE=rocker/rstudio:4.6.1
-ARG UV_VERSION=0.11.32
+ARG UV_VERSION=0.13.10
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 

@@ -3,6 +3,8 @@
 # Bioconductor). If a package fails to install or load with a message about a
 # missing .so or header, add the library here and rebuild.
 cmake
+# curl: renv downloads packages with the curl command-line tool
+curl
 libbz2-dev
 libcairo2-dev
 libcurl4-openssl-dev
