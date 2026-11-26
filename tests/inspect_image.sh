@@ -51,6 +51,10 @@ check "environment (docker run)" "$expected_env" "$(rscript "$show_env")"
 # With an empty environment, R gets these values only from Renviron.site.
 check "environment (Renviron.site only)" "$expected_env" \
   "$(in_image env -i PATH=/usr/local/bin:/usr/bin:/bin Rscript --no-init-file -e "$show_env" 2>&1 | tail -n 1)"
+# A deliberate override of the threads must reach R (OpenBLAS uses it anyway).
+check "thread override visible to R" "4 4" \
+  "$(docker run --rm --platform "$PLATFORM" -e OMP_NUM_THREADS=4 -e OPENBLAS_NUM_THREADS=4 "$IMAGE" \
+     Rscript --no-init-file -e 'cat(Sys.getenv(c("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS")))' 2>&1 | tail -n 1)"
 check "collation" '"a" "A" "b" "B"' "$(rscript 'cat(dQuote(sort(c("b","A","a","B")), FALSE))')"
 
 # Python --------------------------------------------------------------------

@@ -52,6 +52,10 @@ ENV PATH="/opt/py/.venv/bin:${PATH}"
 
 # 6. The same locale, time zone and thread count everywhere. Written to
 #    Renviron.site too, because RStudio sessions do not inherit Docker ENV.
+#    Renviron.site overrides the environment, except for the thread counts:
+#    OpenBLAS reads OPENBLAS_NUM_THREADS when R starts, before Renviron.site,
+#    so a deliberate "docker run -e OPENBLAS_NUM_THREADS=4" must stay visible
+#    to R (and in PROVENANCE.txt) instead of being reported as 1.
 ENV LANG=en_US.UTF-8 \
     LC_ALL=en_US.UTF-8 \
     TZ=UTC \
@@ -59,5 +63,6 @@ ENV LANG=en_US.UTF-8 \
     OPENBLAS_NUM_THREADS=1 \
     RENV_CONFIG_AUTOLOADER_ENABLED=FALSE
 RUN printf '%s\n' "LANG=en_US.UTF-8" "LC_ALL=en_US.UTF-8" "TZ=UTC" \
-      "OMP_NUM_THREADS=1" "OPENBLAS_NUM_THREADS=1" "R_BIOC_VERSION=${R_BIOC_VERSION}" \
+      'OMP_NUM_THREADS=${OMP_NUM_THREADS-1}' 'OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS-1}' \
+      "R_BIOC_VERSION=${R_BIOC_VERSION}" \
       "RENV_CONFIG_AUTOLOADER_ENABLED=FALSE" >> "${R_HOME}/etc/Renviron.site"

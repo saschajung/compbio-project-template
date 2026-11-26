@@ -22,7 +22,7 @@ pseudobulk_de <- function(obj, group_col, compare, n_reps = 3, seed = 1234,
   group <- factor(sub("_[0-9]+$", "", colnames(pb)), levels = compare)
   y <- edgeR::DGEList(pb, group = group)
   y <- y[edgeR::filterByExpr(y, group = group), , keep.lib.sizes = FALSE]
-  y <- edgeR::calcNormFactors(y)
+  y <- edgeR::normLibSizes(y)   # TMM; called calcNormFactors before edgeR 4
   design <- stats::model.matrix(~ group)
   y <- edgeR::estimateDisp(y, design)
   fit <- edgeR::glmQLFit(y, design)
